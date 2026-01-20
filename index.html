@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    .chatbot-container {
+  width: 350px;
+  height: 500px;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #0f172a;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
+  font-family: Inter, sans-serif;
+}
+
+.chatbot-header {
+  padding: 14px;
+  background: #020617;
+  color: #38bdf8;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 14px 14px 0 0;
+}
+
+.chatbot-messages {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  color: white;
+}
+
+.message {
+  margin-bottom: 10px;
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.user {
+  background: #2563eb;
+  margin-left: auto;
+  text-align: right;
+}
+
+.bot {
+  background: #1e293b;
+}
+
+.chatbot-input {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #1e293b;
+}
+
+.chatbot-input input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+
+.chatbot-input button {
+  margin-left: 8px;
+  padding: 8px 14px;
+  background: #38bdf8;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+</style>
+<body>
+    <div class="chatbot-container">
+  <div class="chatbot-header">AI Chatbot</div>
+
+  <div class="chatbot-messages" id="chatMessages"></div>
+
+  <div class="chatbot-input">
+    <input type="text" id="userInput" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+<script>
+const webhookURL = "https://safeerdev.app.n8n.cloud/webhook/chatbot";
+
+function addMessage(text, sender) {
+  const chatMessages = document.getElementById("chatMessages");
+  const messageDiv = document.createElement("div");
+  messageDiv.className = `message ${sender}`;
+  messageDiv.innerText = text;
+  chatMessages.appendChild(messageDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById("userInput");
+  const userMessage = input.value.trim();
+
+  if (!userMessage) return;
+
+  addMessage(userMessage, "user");
+  input.value = "";
+
+  try {
+    const response = await fetch(webhookURL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: userMessage
+      })
+    });
+
+    const data = await response.json();
+
+    // 🔴 Change "reply" if your webhook uses another key
+    addMessage(data.reply || "No response from server", "bot");
+
+  } catch (error) {
+    addMessage("Error connecting to server.", "bot");
+  }
+}
+</script>
+
+</body>
+</html>
+
+
+
+{ "output": "={{ $json.text }}" }
+SunnySecret123
